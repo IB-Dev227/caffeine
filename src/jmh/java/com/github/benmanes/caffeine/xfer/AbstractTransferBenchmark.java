@@ -37,42 +37,42 @@ public abstract class AbstractTransferBenchmark {
   @Benchmark
   @GroupThreads(1)
   @Group("no_contention")
-  public void no_contention_push() {
+  public void no_contention_offer() {
     queue().offer(Boolean.TRUE);
   }
 
   @Benchmark
   @GroupThreads(1)
   @Group("no_contention")
-  public void no_contention_pop() {
+  public void no_contention_poll() {
     queue().poll();
   }
 
   @Benchmark
   @GroupThreads(4)
   @Group("mild_contention")
-  public void mild_contention_push() {
+  public void mild_contention_offer() {
     queue().offer(Boolean.TRUE);
   }
 
   @Benchmark
   @GroupThreads(4)
   @Group("mild_contention")
-  public void mild_contention_pop() {
+  public void mild_contention_poll() {
     queue().poll();
   }
 
   @Benchmark
   @GroupThreads(8)
   @Group("high_contention")
-  public void high_contention_push() {
+  public void high_contention_offer() {
     queue().offer(Boolean.TRUE);
   }
 
   @Benchmark
   @GroupThreads(8)
   @Group("high_contention")
-  public void high_contention_pop() {
+  public void high_contention_poll() {
     queue().poll();
   }
 }
