@@ -15,8 +15,6 @@
  */
 package com.github.benmanes.caffeine.cache;
 
-import com.google.common.cache.Cache;
-
 /**
  * @author ben.manes@gmail.com (Ben Manes)
  */
@@ -27,6 +25,7 @@ public final class Caffeine<K, V> {
   }
 
   public <K1 extends K, V1 extends V> Cache<K1, V1> build() {
-    return null;
+    LocalCache<K1, V1> localCache = new UnboundedLocalCache<>(this);
+    return new LocalManualCache<K1, V1>(localCache);
   }
 }
