@@ -16,14 +16,12 @@
 package com.github.benmanes.caffeine.cache;
 
 import java.util.Map;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ExecutionException;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
-import com.google.common.util.concurrent.ExecutionError;
-import com.google.common.util.concurrent.UncheckedExecutionException;
+import com.github.benmanes.caffeine.cache.stats.CacheStats;
 
 /**
  * @author ben.manes@gmail.com (Ben Manes)
@@ -33,15 +31,9 @@ public interface Cache<K, V> {
   @Nullable
   V getIfPresent(Object key);
 
-  /**
-   * @throws ExecutionException if a checked exception was thrown while loading the value
-   * @throws UncheckedExecutionException if an unchecked exception was thrown while loading the
-   *     value
-   * @throws ExecutionError if an error was thrown while loading the value
-   */
-  V get(K key, Callable<? extends V> valueLoader) throws ExecutionException;
+  V get(K key, Function<? super K, ? extends V> mappingFunction);
 
-  /* Immutable */ Map<K, V> getAllPresent(Iterable<?> keys);
+  Map<K, V> getAllPresent(Iterable<?> keys);
 
   void put(K key, V value);
 
@@ -55,7 +47,7 @@ public interface Cache<K, V> {
 
   long size();
 
-  /* TODO(ben): CacheStats stats(); */
+  CacheStats stats();
 
   ConcurrentMap<K, V> asMap();
 
