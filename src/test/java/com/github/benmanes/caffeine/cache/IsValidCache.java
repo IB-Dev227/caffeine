@@ -43,7 +43,7 @@ public final class IsValidCache<K, V>
   }
 
   @Factory
-  public static <K, V> IsValidCache<K, V> validate() {
+  public static <K, V> IsValidCache<K, V> validCache() {
     return new IsValidCache<K, V>();
   }
 }
