@@ -15,26 +15,12 @@
  */
 package com.github.benmanes.caffeine.cache.simulator.policy.classic;
 
-import akka.actor.ActorRef;
-import akka.actor.UntypedActor;
-
-import com.github.benmanes.caffeine.cache.simulator.Simulator.Message;
-import com.github.benmanes.caffeine.cache.tracing.CacheEvent;
-
 /**
  * @author ben.manes@gmail.com (Ben Manes)
  */
-public final class Lru extends UntypedActor {
-  private final BoundedLinkedHashMap cache = BoundedLinkedHashMap.asLru(100);
+public class Lru extends AbstractLinkedPolicy {
 
-  @Override
-  public void onReceive(Object msg) throws Exception {
-    if (msg instanceof CacheEvent) {
-      cache.handleEvent((CacheEvent) msg);
-    } else if (msg == Message.DONE) {
-      getSender().tell(Message.DONE, ActorRef.noSender());
-      getContext().stop(getSelf());
-    }
-    System.out.println("LRU: " + msg);
+  public Lru(String name) {
+    super(name, true);
   }
 }
