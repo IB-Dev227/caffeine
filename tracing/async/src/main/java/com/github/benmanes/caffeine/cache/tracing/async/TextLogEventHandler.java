@@ -31,10 +31,10 @@ import com.github.benmanes.caffeine.cache.tracing.CacheEvent;
  * @author ben.manes@gmail.com (Ben Manes)
  */
 @ThreadSafe
-final class TextLogEventHandler implements LogEventHandler {
+public final class TextLogEventHandler implements LogEventHandler {
   final BufferedWriter writer;
 
-  TextLogEventHandler(Path filePath) {
+  public TextLogEventHandler(Path filePath) {
     try {
       this.writer = Files.newBufferedWriter(filePath);
     } catch (IOException e) {
@@ -45,6 +45,7 @@ final class TextLogEventHandler implements LogEventHandler {
   @Override
   public void onEvent(CacheEvent event, long sequence, boolean endOfBatch) throws IOException {
     event.appendTextRecord(writer);
+    writer.write(System.lineSeparator());
     if (endOfBatch) {
       writer.flush();
     }
