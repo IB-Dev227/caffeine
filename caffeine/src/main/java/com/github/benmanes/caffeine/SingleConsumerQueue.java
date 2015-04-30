@@ -75,7 +75,7 @@ import com.github.benmanes.caffeine.base.UnsafeAccess;
  * @param <E> the type of elements held in this collection
  */
 @Beta
-public final class SingleConsumerQueue<E> extends HeadAndTailRef<E>
+public final class SingleConsumerQueue<E> extends SCQHeader.HeadAndTailRef<E>
     implements Queue<E>, Serializable {
 
   /*
@@ -97,7 +97,7 @@ public final class SingleConsumerQueue<E> extends HeadAndTailRef<E>
    * http://www.1024cores.net/home/lock-free-algorithms/queues/non-intrusive-mpsc-node-based-queue
    * [2] A Scalable Lock-free Stack Algorithm
    * http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.156.8728
-   * [3] Using elimination to implement scalable and lock-free fifo queues
+   * [3] Using Elimination to Implement Scalable and Lock-Free FIFO Queues
    * http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.108.6422
    * [4] A Dynamic Elimination-Combining Stack Algorithm
    * http://www.cs.bgu.ac.il/~hendlerd/papers/DECS.pdf
@@ -509,32 +509,35 @@ public final class SingleConsumerQueue<E> extends HeadAndTailRef<E>
   }
 }
 
-abstract class PadHead<E> extends AbstractQueue<E> {
-  long p00, p01, p02, p03, p04, p05, p06, p07;
-  long p30, p31, p32, p33, p34, p35, p36, p37;
-}
-
-/** Enforces a memory layout to avoid false sharing by padding the head node. */
-abstract class HeadRef<E> extends PadHead<E> {
-  Node<E> head;
-}
-
-abstract class PadTail<E> extends HeadRef<E> {
-  long p00, p01, p02, p03, p04, p05, p06, p07;
-  long p30, p31, p32, p33, p34, p35, p36, p37;
-}
-
-/** Enforces a memory layout to avoid false sharing by padding the tail node. */
-abstract class HeadAndTailRef<E> extends PadTail<E> {
-  static final long TAIL_OFFSET = UnsafeAccess.objectFieldOffset(HeadAndTailRef.class, "tail");
-
-  volatile Node<E> tail;
-
-  void lazySetTail(Node<E> next) {
-    UnsafeAccess.UNSAFE.putOrderedObject(this, TAIL_OFFSET, next);
+/** The namespace for field padding through inheritance. */
+final class SCQHeader {
+  abstract static class PadHead<E> extends AbstractQueue<E> {
+    long p00, p01, p02, p03, p04, p05, p06, p07;
+    long p30, p31, p32, p33, p34, p35, p36, p37;
   }
 
-  boolean casTail(Node<E> expect, Node<E> update) {
-    return UnsafeAccess.UNSAFE.compareAndSwapObject(this, TAIL_OFFSET, expect, update);
+  /** Enforces a memory layout to avoid false sharing by padding the head node. */
+  abstract static class HeadRef<E> extends PadHead<E> {
+    Node<E> head;
+  }
+
+  abstract static class PadHeadAndTail<E> extends HeadRef<E> {
+    long p00, p01, p02, p03, p04, p05, p06, p07;
+    long p30, p31, p32, p33, p34, p35, p36, p37;
+  }
+
+  /** Enforces a memory layout to avoid false sharing by padding the tail node. */
+  abstract static class HeadAndTailRef<E> extends PadHeadAndTail<E> {
+    static final long TAIL_OFFSET = UnsafeAccess.objectFieldOffset(HeadAndTailRef.class, "tail");
+
+    volatile Node<E> tail;
+
+    void lazySetTail(Node<E> next) {
+      UnsafeAccess.UNSAFE.putOrderedObject(this, TAIL_OFFSET, next);
+    }
+
+    boolean casTail(Node<E> expect, Node<E> update) {
+      return UnsafeAccess.UNSAFE.compareAndSwapObject(this, TAIL_OFFSET, expect, update);
+    }
   }
 }
