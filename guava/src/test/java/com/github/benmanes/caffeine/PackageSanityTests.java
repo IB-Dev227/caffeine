@@ -15,7 +15,6 @@
  */
 package com.github.benmanes.caffeine;
 
-import com.github.benmanes.caffeine.testing.Awaits;
 import com.google.common.testing.AbstractPackageSanityTests;
 
 /**
@@ -28,13 +27,7 @@ public class PackageSanityTests extends AbstractPackageSanityTests {
   public PackageSanityTests() {
     publicApiOnly();
     ignoreClasses(clazz ->
-        clazz == Awaits.class ||
         clazz == SingleConsumerQueue.class ||
-        clazz == ConcurrentLinkedStack.class ||
-        clazz.getSimpleName().startsWith("Is") ||
-        clazz.getSimpleName().contains("Test") ||
-        clazz.getSimpleName().contains("Stresser") ||
-        clazz.getSimpleName().contains("Generator") ||
-        clazz.getSimpleName().contains("Benchmark"));
+        clazz == ConcurrentLinkedStack.class);
   }
 }
