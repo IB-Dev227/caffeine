@@ -15,57 +15,28 @@
  */
 package com.github.benmanes.caffeine.cache.simulator.parser.lirs;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.stream.Stream;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.ZipException;
 
-import com.google.common.base.Charsets;
+import com.github.benmanes.caffeine.cache.simulator.parser.TraceReader;
 
 /**
  * A reader for the trace files provided by the authors of the LIRS algorithm.
  *
  * @author ben.manes@gmail.com (Ben Manes)
  */
-public final class LirsTraceReader {
+public final class LirsTraceReader extends TraceReader<Long> {
 
-  private LirsTraceReader() {}
+  public LirsTraceReader(Path filePath) {
+    super(filePath);
+  }
 
-  /**
-   * Creates a {@link Stream} that lazily reads the trace file.
-   *
-   * @param filePath the path to the trace file
-   * @return a lazy stream of cache events
-   */
-  public static Stream<String> traceStream(Path filePath) throws IOException {
-    return lines(filePath)
+  @Override
+  public Stream<Long> events() throws IOException {
+    return lines()
         .map(line -> line.trim())
-        .filter(line -> !line.equals("*"));
-  }
-
-  private static Stream<String> lines(Path filePath) throws IOException {
-    Path path = resolve(filePath);
-    try {
-      GZIPInputStream stream = new GZIPInputStream(Files.newInputStream(path));
-      Reader reader = new InputStreamReader(stream, Charsets.UTF_8);
-      return new BufferedReader(reader).lines();
-    } catch (ZipException e) {
-      return Files.lines(path);
-    }
-  }
-
-  /** Returns the relative file if the full path is not provided. */
-  private static Path resolve(Path filePath) {
-    if (filePath.toFile().exists()) {
-      return filePath;
-    }
-    return Paths.get(LirsTraceReader.class.getResource(
-        filePath.getFileName().toFile().getName()).getFile());
+        .filter(line -> !line.equals("*"))
+        .map(Long::parseLong);
   }
 }
