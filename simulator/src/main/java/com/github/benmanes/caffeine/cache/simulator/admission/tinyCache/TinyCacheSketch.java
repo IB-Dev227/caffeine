@@ -27,18 +27,19 @@ import java.util.Random;
 public final class TinyCacheSketch {
 	protected int nrItems;
 
-	public final long chainIndex[];
-	public final long[] isLast;
+	public final long[] chainIndex;
+	public final long[] isLastIndex;
 	private final HashFunctionParser hashFunc;
 	private final int itemsPerSet;
 	private final byte[] cache;
-	private final Random rnd= new Random();
-	public TinyCacheSketch(int nrSets, int itemsPerSet) {
+	private final Random rnd;
+	public TinyCacheSketch(int nrSets, int itemsPerSet,int randomSeed) {
 		chainIndex = new long[nrSets];
-		isLast = new long[nrSets];
+		isLastIndex = new long[nrSets];
 		hashFunc = new HashFunctionParser(nrSets);
 		this.itemsPerSet = itemsPerSet;
 		cache = new byte[nrSets * itemsPerSet];
+		rnd = new Random(randomSeed);
 	}
 
 	public int countItem(long item) {
@@ -47,7 +48,7 @@ public final class TinyCacheSketch {
 		if (!TinySetIndexing.chainExist(chainIndex[hashFunc.fpaux.set], hashFunc.fpaux.chainId)) {
 			return 0;
 		}
-		TinySetIndexing.getChain(hashFunc.fpaux, chainIndex, isLast);
+		TinySetIndexing.getChain(hashFunc.fpaux, chainIndex, isLastIndex);
 		int offset = this.itemsPerSet * hashFunc.fpaux.set;
 		TinySetIndexing.ChainStart += offset;
 		TinySetIndexing.ChainEnd += offset;
@@ -84,9 +85,9 @@ public final class TinyCacheSketch {
 
 		this.cache[bucketStart + removedOffset] = 0;
 
-		TinySetIndexing.removeItem(fpaux, chainIndex, isLast);
+		TinySetIndexing.removeItem(fpaux, chainIndex, isLastIndex);
 		fpaux.chainId = chainId;
-		int idxToAdd = TinySetIndexing.addItem(fpaux, chainIndex, isLast);
+		int idxToAdd = TinySetIndexing.addItem(fpaux, chainIndex, isLastIndex);
 		int delta = (removedOffset < idxToAdd)?-1:1;
 
 			replaceItems(idxToAdd, fpaux.fingerprint, bucketStart,delta);
@@ -103,13 +104,13 @@ public final class TinyCacheSketch {
 			return;
 		}
 
-		int idxToAdd = TinySetIndexing.addItem(hashFunc.fpaux, chainIndex, isLast);
+		int idxToAdd = TinySetIndexing.addItem(hashFunc.fpaux, chainIndex, isLastIndex);
 		this.replaceItems(idxToAdd, hashFunc.fpaux.fingerprint, bucketStart,1);
 	}
 
 	private void selectVictim(int bucketStart) {
-		byte victimOffset = (byte) rnd.nextInt(64);
-		int victimChain = TinySetIndexing.getChainAtOffset(hashFunc.fpaux, chainIndex, isLast, victimOffset);
+		byte victimOffset = (byte) rnd.nextInt(this.itemsPerSet);
+		int victimChain = TinySetIndexing.getChainAtOffset(hashFunc.fpaux, chainIndex, isLastIndex, victimOffset);
 		if(TinySetIndexing.chainExist(chainIndex[hashFunc.fpaux.set], victimChain))
 			replace(hashFunc.fpaux, (byte) victimChain, bucketStart,victimOffset);	  
 		else{
