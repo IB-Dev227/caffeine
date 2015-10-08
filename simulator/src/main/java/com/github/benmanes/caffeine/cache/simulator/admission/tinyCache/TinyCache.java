@@ -34,7 +34,6 @@ public final class TinyCache {
 	private final long[] cache;
 	private final Random rnd;
 	private final int sampleSize;
-	private final TinyCacheSketch ghostCache;
 
 
 
@@ -45,7 +44,6 @@ public final class TinyCache {
 		this.itemsPerSet = itemsPerSet;
 		cache = new long[nrSets * itemsPerSet];
 		sampleSize = 10; 
-		ghostCache = new TinyCacheSketch(nrSets*sampleSize,itemsPerSet,randomSeed);
 		rnd = new Random(randomSeed);
 	}
 
@@ -96,8 +94,6 @@ public final class TinyCache {
 
 	public void recordItem(long item)
 	{
-		if(this.ghostCache.countItem(hashFunc.fpaux.value)<sampleSize);
-		this.ghostCache.addItem(hashFunc.fpaux.value);
 
 	}
 	public boolean addItem(long item) {
@@ -120,16 +116,9 @@ public final class TinyCache {
 		// this if is still for debugging and common sense. Should be eliminated for performance once 
 		// I am sure of the correctness. 
 		if(TinySetIndexing.chainExist(chainIndex[hashFunc.fpaux.set], victimChain)){
-			int victimScore = this.ghostCache.countItem(victim);
-			int currItemScore = this.ghostCache.countItem(hashFunc.fpaux.value);
-			if(currItemScore>victimScore){
-				replace(hashFunc.fpaux, (byte) victimChain, bucketStart,victimOffset);
-				return true;
-			}
-			else
-			{
-				return false;
-			}
+			replace(hashFunc.fpaux, (byte) victimChain, bucketStart,victimOffset);
+			return true;
+
 		}
 		else{
 			throw new RuntimeException("Failed to replace");

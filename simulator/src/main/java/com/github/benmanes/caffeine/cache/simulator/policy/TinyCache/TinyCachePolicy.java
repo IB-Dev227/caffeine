@@ -2,6 +2,7 @@ package com.github.benmanes.caffeine.cache.simulator.policy.TinyCache;
 
 import com.github.benmanes.caffeine.cache.simulator.BasicSettings;
 import com.github.benmanes.caffeine.cache.simulator.admission.tinyCache.TinyCache;
+import com.github.benmanes.caffeine.cache.simulator.admission.tinyCache.TinyCacheWithGhostCache;
 import com.github.benmanes.caffeine.cache.simulator.policy.Policy;
 import com.github.benmanes.caffeine.cache.simulator.policy.PolicyStats;
 import com.typesafe.config.Config;
