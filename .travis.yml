@@ -1,21 +1,16 @@
 language: java
-
-dist: trusty
-group: edge
+sudo: false
 
 jdk:
   - oraclejdk8
-  - oraclejdk9
+
+env:
+ - TERM=dumb
 
 before_install:
  - cp gradle.properties.ci gradle.properties
  - export JAVA_OPTS="-Xmx384m -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=0 -noverify"
 
-install:
- - ./gradlew assemble --stacktrace
-
-before_script:
-  - export MAVEN_SKIP_RC=true
 script:
  - ./gradlew check
  - sh -c 'cd examples/write-behind-rxjava && mvn test'
@@ -24,8 +19,12 @@ after_success:
 - ./gradlew coveralls uploadArchives
 
 matrix:
-  allow_failures:
-    - jdk: oraclejdk9
+  fast_finish: true
+
+addons:
+  apt:
+    packages:
+      - oracle-java8-installer
 
 before_cache:
   - rm -f  $HOME/.gradle/caches/modules-2/modules-2.lock
