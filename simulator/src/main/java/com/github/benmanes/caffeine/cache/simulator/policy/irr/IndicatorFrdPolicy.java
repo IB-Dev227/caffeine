@@ -375,6 +375,7 @@ public final class IndicatorFrdPolicy implements Policy {
     public FrdSettings(Config config) {
       super(config);
     }
+
     public double percentMain() {
       return config().getDouble("frd.percent-main");
     }
