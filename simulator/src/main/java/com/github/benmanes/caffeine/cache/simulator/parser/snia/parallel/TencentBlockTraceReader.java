@@ -16,12 +16,10 @@
 package com.github.benmanes.caffeine.cache.simulator.parser.snia.parallel;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.stream.LongStream;
 
 import com.github.benmanes.caffeine.cache.simulator.parser.TextTraceReader;
 import com.github.benmanes.caffeine.cache.simulator.parser.TraceReader.KeyOnlyTraceReader;
-import com.google.common.base.Splitter;
 
 /**
  * A reader for the Tencent Block Storage trace files provided by
@@ -30,9 +28,8 @@ import com.google.common.base.Splitter;
  * @author ben.manes@gmail.com (Ben Manes)
  */
 public final class TencentBlockTraceReader extends TextTraceReader implements KeyOnlyTraceReader {
-  static final Splitter splitter = Splitter.on(',');
   static final int BLOCK_SIZE = 512;
-  static final char WRITE = '1';
+  static final char READ = '0';
 
   public TencentBlockTraceReader(String filePath) {
     super(filePath);
@@ -40,15 +37,16 @@ public final class TencentBlockTraceReader extends TextTraceReader implements Ke
 
   @Override
   public LongStream keys() throws IOException {
-    return lines().flatMapToLong(line -> {
-      List<String> list = splitter.splitToList(line);
-      if (list.get(3).charAt(0) == WRITE) {
-        return LongStream.empty();
-      }
-      long offset = Long.parseLong(list.get(1));
-      long startBlock = (offset / BLOCK_SIZE);
-      int sequence = Integer.parseInt(list.get(2));
-      return LongStream.range(startBlock, startBlock + sequence);
-    });
+    return lines()
+        .map(line -> line.split(","))
+        .filter(array -> array[3].charAt(0) == READ)
+        .flatMapToLong(array -> {
+          long offset = Long.parseLong(array[1]);
+          long startBlock = (offset / BLOCK_SIZE);
+          int sequence = Integer.parseInt(array[2]);
+          int volumeId = Integer.parseInt(array[4]);
+          long key = (((long) volumeId) << 31) | Long.hashCode(startBlock);
+          return LongStream.range(key, key + sequence);
+        });
   }
 }
