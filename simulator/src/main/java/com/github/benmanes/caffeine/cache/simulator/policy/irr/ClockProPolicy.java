@@ -310,7 +310,7 @@ public final class ClockProPolicy implements KeyOnlyPolicy {
           demoted = true;
           break;
         }
-      } else if (handHot.isInTest()) {
+      } else {
         // Whenever the hand encounters a cold page, it will terminate the page’s test period. The
         // hand will also remove the cold page from the clock if it is non-resident (the most
         // probable case). It actually does the work on the cold page on behalf of handTest.
