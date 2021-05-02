@@ -24,7 +24,7 @@ import com.google.common.testing.AbstractPackageSanityTests;
  *
  * @author ben.manes@gmail.com (Ben Manes)
  */
-public class PackageSanityTests extends AbstractPackageSanityTests {
+public final class PackageSanityTests extends AbstractPackageSanityTests {
 
   public PackageSanityTests() {
     publicApiOnly();
