@@ -5,16 +5,18 @@ plugins {
 
 dependencies {
   implementation(libs.bundles.hibernate)
+  implementation(libs.bundles.log4j2)
   implementation(libs.caffeine)
-  implementation(libs.slf4j)
   runtimeOnly(libs.h2)
 
   testImplementation(libs.junit)
   testImplementation(libs.truth)
 }
 
-tasks.test {
-  useJUnitPlatform()
+testing.suites {
+  val test by getting(JvmTestSuite::class) {
+    useJUnitJupiter()
+  }
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(
