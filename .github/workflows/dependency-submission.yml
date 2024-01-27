@@ -1,8 +1,6 @@
 name: Dependency Submission
-on:
-  push:
-    branches: [master]
 permissions: read-all
+on: [ push ]
 
 env:
   GRADLE_ENTERPRISE_CACHE_PASSWORD: ${{ secrets.GRADLE_ENTERPRISE_CACHE_PASSWORD }}
@@ -39,32 +37,14 @@ jobs:
         uses: Wandalen/wretry.action@a163f62ae554a8f3cbe27b23db15b60c0ae2e93c # v1.3.0
         timeout-minutes: 5
         with:
-          action: actions/setup-java@5ffc13f4174014e2d4d4572b3d74c3fa61aeb2c2 # v3.11.0
+          action: actions/setup-java@387ac29b308b003ca37ba93a6cab5eb57c8f5f93 # v4.0.0
           with: |
             cache: gradle
             distribution: temurin
             java-version: ${{ env.JAVA_VERSION }}
           attempt_limit: 3
           attempt_delay: 2000
-      - name: Setup Gradle
-        uses: Wandalen/wretry.action@a163f62ae554a8f3cbe27b23db15b60c0ae2e93c # v1.3.0
-        timeout-minutes: 5
-        with:
-          action: gradle/gradle-build-action@749f47bda3e44aa060e82d7b3ef7e40d953bd629 # v2.4.2
-          with: |
-            cache-read-only: false
-            arguments: help --no-scan
-            generate-job-summary: false
-            gradle-home-cache-cleanup: true
-          attempt_limit: 3
-          attempt_delay: 2000
       - name: Submit Dependency Graph
-        uses: mikepenz/gradle-dependency-submission@e39d996cbb20c65ff32b7129c0e2be9caefa8f7a # v1
+        uses: gradle/actions/dependency-submission@b6816cf21e7970b88479bb3c57d9cbe5cdd4b949 # v3.0.0-rc.1
         with:
-          gradle-build-module: |-
-            :simulator
-            :caffeine
-            :jcache
-            :guava
-          include-build-environment: true
-          sub-module-mode: INDIVIDUAL_DEEP
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
